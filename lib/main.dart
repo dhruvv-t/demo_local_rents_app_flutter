@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'dart:async'; // Required for the Splash Screen timer
 
 void main() {
   runApp(const LocalRentzApp());
 }
 
+// ==========================================
+// 1. THEME & COLORS
+// ==========================================
 
 class AppColors {
   static const Color primaryGreen = Color(0xFFD9F4BD);
@@ -16,9 +20,10 @@ class AppColors {
   static const Color lightOrangeBg = Color(0xFFFFF8E1);
   static const Color tabBg = Color(0xFFF2F2F2);
   static const Color lightGreenBanner = Color(0xFFF1F8E9);
-  static const Color lightPurpleBg = Color(
-    0xFFF3E5F5,
-  ); 
+  static const Color lightPurpleBg = Color(0xFFF3E5F5);
+  static const Color splashBackground = Color(
+    0xFF2B3A33,
+  ); // Dark Green for Splash
 }
 
 class LocalRentzApp extends StatelessWidget {
@@ -59,13 +64,15 @@ class LocalRentzApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const OnboardingScreen(),
+      // CHANGE: App starts at SplashScreen
+      home: const SplashScreen(),
     );
   }
 }
 
-
-
+// ==========================================
+// 2. GLOBAL NAVIGATION HELPER
+// ==========================================
 
 void handleBottomNavTap(BuildContext context, int index, int currentIndex) {
   if (index == currentIndex) return;
@@ -78,9 +85,9 @@ void handleBottomNavTap(BuildContext context, int index, int currentIndex) {
     case 1:
       nextScreen = const RentalsScreen();
       break;
-    
-    
-    
+    case 2:
+      nextScreen = const FavoritesScreen();
+      break;
     case 3:
       nextScreen = const InboxScreen();
       break;
@@ -98,7 +105,9 @@ void handleBottomNavTap(BuildContext context, int index, int currentIndex) {
   );
 }
 
-
+// ==========================================
+// 3. REUSABLE WIDGETS
+// ==========================================
 
 class PrimaryButton extends StatelessWidget {
   final String text;
@@ -160,7 +169,58 @@ class SocialButton extends StatelessWidget {
   }
 }
 
+// ==========================================
+// 4. SPLASH & AUTH SCREENS
+// ==========================================
 
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Navigate to Onboarding after 3 seconds
+    Timer(const Duration(seconds: 3), () {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const OnboardingScreen()),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.splashBackground,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Displays your logo.png
+            Image.asset(
+              'assets/logo.png',
+              width: 150,
+              height: 150,
+              errorBuilder: (context, error, stackTrace) {
+                // Fallback icon if asset isn't found
+                return const Icon(
+                  Icons.eco,
+                  size: 80,
+                  color: AppColors.primaryGreen,
+                );
+              },
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -177,6 +237,37 @@ class OnboardingScreen extends StatelessWidget {
     );
   }
 
+  // Reusable widget for each page of the walkthrough
+  Widget _buildPageContent() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 150,
+          height: 200,
+          decoration: BoxDecoration(
+            color: Colors.grey[100],
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Icon(Icons.image_outlined, size: 60, color: Colors.grey),
+        ),
+        const SizedBox(height: 48),
+        const Text(
+          "Lorem ipsum dolor",
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+          child: Text(
+            "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppColors.textGrey, height: 1.5),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -186,46 +277,9 @@ class OnboardingScreen extends StatelessWidget {
             Expanded(
               child: PageView(
                 children: [
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[200],
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Icon(
-                          Icons.image_outlined,
-                          size: 50,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      const SizedBox(height: 48),
-                      const Text(
-                        "Lorem ipsum dolor",
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 40,
-                          vertical: 16,
-                        ),
-                        child: Text(
-                          "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.textGrey,
-                            height: 1.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildPageContent(), // Page 1
+                  _buildPageContent(), // Page 2
+                  _buildPageContent(), // Page 3
                 ],
               ),
             ),
@@ -233,23 +287,24 @@ class OnboardingScreen extends StatelessWidget {
               padding: const EdgeInsets.all(24.0),
               child: Column(
                 children: [
+                  // Indicators (Walkthrough style from image)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 20,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[300],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
                       Container(
                         width: 30,
                         height: 4,
                         decoration: BoxDecoration(
                           color: AppColors.orangeAccent,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 20,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -325,7 +380,6 @@ class AuthBottomSheet extends StatelessWidget {
                   ),
                 ],
               ),
-              const Divider(),
               const SizedBox(height: 24),
               const Text(
                 "Email address",
@@ -686,8 +740,11 @@ class _SetNewPasswordForm extends StatelessWidget {
   }
 }
 
+// ==========================================
+// 5. MAIN TABS (Home, Rentals, Inbox, More)
+// ==========================================
 
-
+// --- 5.1 HOME SCREEN ---
 class HomeScreen extends StatefulWidget {
   final bool showSuccessAlert;
   const HomeScreen({super.key, this.showSuccessAlert = false});
@@ -698,7 +755,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _showSuccessAlert = false;
-  bool _showVerificationBanner = true;
+  bool _showVerificationBanner =
+      true; // Default to true for first login simulation
 
   @override
   void initState() {
@@ -711,12 +769,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onBottomNavTapped(int index) {
     if (index == 1) {
+      // Tapping "Rentals" goes to RentalsScreen
       Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const RentalsScreen()),
       );
+    } else if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const FavoritesScreen()),
+      );
+    } else if (index == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const InboxScreen()),
+      );
     } else if (index == 4) {
-      
       Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const MoreScreen()),
@@ -728,6 +796,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      // Removed Scaffold's FloatingActionButton to use Stack positioning instead
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 0,
         onTap: _onBottomNavTapped,
@@ -886,7 +955,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         rating: "4.9",
                         address: "200 W 47th St, NY",
                         distance: "1.4 miles",
-                        imageUrl: "",
+                        imageUrl: "https://via.placeholder.com/400x200",
                       ),
                       ProductCard(
                         title: "Mountain Bike",
@@ -894,7 +963,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         rating: "4.6",
                         address: "200 W 47th St, NY",
                         distance: "1.4 miles",
-                        imageUrl: "",
+                        imageUrl: "https://via.placeholder.com/400x200",
                       ),
                       ProductCard(
                         title: "Fishing Rod",
@@ -902,7 +971,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         rating: "4.9",
                         address: "200 W 47th St, NY",
                         distance: "1.6 miles",
-                        imageUrl: "",
+                        imageUrl: "https://via.placeholder.com/400x200",
                       ),
                       ProductCard(
                         title: "Canon Camera DSLR",
@@ -910,9 +979,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         rating: "4.8",
                         address: "200 W 47th St, NY",
                         distance: "2.4 miles",
-                        imageUrl: "",
+                        imageUrl: "https://via.placeholder.com/400x200",
                       ),
-                      SizedBox(height: 140),
+                      SizedBox(
+                        height: 140,
+                      ), // Increased padding to clear banner
                     ],
                   ),
                 ),
@@ -920,6 +991,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
+          // VERIFICATION BANNER
           if (_showVerificationBanner)
             Positioned(
               bottom: 16,
@@ -982,23 +1054,38 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
+          // MAP VIEW BUTTON (Manually positioned to slide up if banner is visible)
           Positioned(
-            bottom: _showVerificationBanner ? 90 : 24,
+            bottom: _showVerificationBanner ? 90 : 24, // Moves up if banner is visible
             left: 0,
             right: 0,
             child: Center(
-              child: FloatingActionButton.extended(
-                onPressed: () {},
-                backgroundColor: AppColors.darkButton,
-                icon: const Icon(Icons.map_outlined, color: Colors.white),
-                label: const Text(
-                  "Map view",
-                  style: TextStyle(color: Colors.white),
+              child: SizedBox(
+                height: 44, // <--- 1. Set a smaller specific height here
+                child: FloatingActionButton.extended(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const LocationScreen()),
+                  ),
+                  backgroundColor: AppColors.darkButton,
+                  // 2. Reduce elevation for a more compact look
+                  elevation: 3, 
+                  // 3. Make icon smaller to fit
+                  icon: const Icon(Icons.map_outlined, color: Colors.white, size: 16), 
+                  // 4. Make text smaller to fit
+                  label: const Text(
+                    "Map view",
+                    style: TextStyle(
+                      color: Colors.white, 
+                      fontSize: 15, 
+                      fontWeight: FontWeight.w600
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-
+          // SUCCESS ALERT OVERLAY
           if (_showSuccessAlert)
             Positioned(
               bottom: 80,
@@ -1074,6 +1161,8 @@ class _CategoryItem extends StatelessWidget {
     );
   }
 }
+
+// --- 5. Product Card ---
 
 class ProductCard extends StatelessWidget {
   final String title;
@@ -1218,7 +1307,7 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-
+// --- 6. Rentals Screen (Core Management Hub) ---
 
 class RentalsScreen extends StatefulWidget {
   const RentalsScreen({super.key});
@@ -1236,6 +1325,16 @@ class _RentalsScreenState extends State<RentalsScreen> {
         context,
         MaterialPageRoute(builder: (context) => const HomeScreen()),
         (route) => false,
+      );
+    } else if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const FavoritesScreen()),
+      );
+    } else if (index == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const InboxScreen()),
       );
     } else if (index == 4) {
       Navigator.push(
@@ -1262,29 +1361,48 @@ class _RentalsScreenState extends State<RentalsScreen> {
             SafeArea(
               child: Column(
                 children: [
+                  // --- FIX STARTS HERE ---
                   Container(
                     margin: const EdgeInsets.all(24),
-                    height: 48,
+                    height: 56, // Fixed height for the tab container
                     decoration: BoxDecoration(
-                      color: AppColors.tabBg,
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.tabBg, // Grey background
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    child: TabBar(
-                      indicator: BoxDecoration(
-                        color: AppColors.primaryGreen,
-                        borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(
+                        4.0,
+                      ), // Gap between indicator and edge
+                      child: TabBar(
+                        indicator: BoxDecoration(
+                          color: AppColors.primaryGreen, // Green highlighter
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        indicatorSize: TabBarIndicatorSize
+                            .tab, // Makes it fill the full width
+                        labelColor: Colors.black,
+                        labelStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                        unselectedLabelColor: AppColors.textGrey,
+                        dividerColor: Colors.transparent,
+                        tabs: const [
+                          Tab(text: "Rentals"),
+                          Tab(text: "Rented items"),
+                        ],
                       ),
-                      labelColor: Colors.black,
-                      labelStyle: const TextStyle(fontWeight: FontWeight.bold),
-                      unselectedLabelColor: AppColors.textGrey,
-                      dividerColor: Colors.transparent,
-                      tabs: const [
-                        Tab(text: "Rentals"),
-                        Tab(text: "Rented items"),
-                      ],
                     ),
                   ),
 
+                  // --- FIX ENDS HERE ---
                   Expanded(
                     child: TabBarView(
                       children: [
@@ -1602,7 +1720,7 @@ class _RentalCard extends StatelessWidget {
   }
 }
 
-
+// --- 7. Rental Booking Details Screen ---
 
 class RentalBookingDetailsScreen extends StatelessWidget {
   final bool isActive;
@@ -1833,7 +1951,7 @@ class RentalBookingDetailsScreen extends StatelessWidget {
   }
 }
 
-
+// --- 8. Rate Rental Flow ---
 
 class RateRentalSheet extends StatefulWidget {
   final VoidCallback onSubmitted;
@@ -1845,6 +1963,8 @@ class RateRentalSheet extends StatefulWidget {
 
 class _RateRentalSheetState extends State<RateRentalSheet> {
   int _step = 0;
+  int _itemRating = 0; // Tracks stars for the item
+  int _ownerRating = 0; // Tracks stars for the owner
 
   @override
   Widget build(BuildContext context) {
@@ -1857,6 +1977,7 @@ class _RateRentalSheetState extends State<RateRentalSheet> {
       ),
       child: Column(
         children: [
+          // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1872,7 +1993,9 @@ class _RateRentalSheetState extends State<RateRentalSheet> {
             ],
           ),
           const SizedBox(height: 24),
+
           Expanded(child: _buildStepContent()),
+
           PrimaryButton(
             text: _step == 2 ? "Submit review" : "Continue",
             onPressed: () {
@@ -1883,9 +2006,29 @@ class _RateRentalSheetState extends State<RateRentalSheet> {
                 widget.onSubmitted();
               }
             },
-          ),
+          )
         ],
       ),
+    );
+  }
+
+  // Helper widget to build the interactive star row
+  Widget _buildStarRow(int currentRating, Function(int) onRate) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(5, (index) {
+        final starIndex = index + 1;
+        return IconButton(
+          onPressed: () => onRate(starIndex),
+          iconSize: 40,
+          padding: const EdgeInsets.all(4),
+          constraints: const BoxConstraints(), // Removes default padding constraints
+          icon: Icon(
+            starIndex <= currentRating ? Icons.star : Icons.star_border,
+            color: starIndex <= currentRating ? Colors.orange : Colors.grey[400],
+          ),
+        );
+      }),
     );
   }
 
@@ -1905,14 +2048,10 @@ class _RateRentalSheetState extends State<RateRentalSheet> {
               style: TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 32),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                5,
-                (index) =>
-                    const Icon(Icons.star_border, size: 40, color: Colors.grey),
-              ),
-            ),
+            // Functional Star Row for Item
+            _buildStarRow(_itemRating, (rating) {
+              setState(() => _itemRating = rating);
+            }),
             const SizedBox(height: 16),
             const Text(
               "Your feedback is public",
@@ -1928,16 +2067,24 @@ class _RateRentalSheetState extends State<RateRentalSheet> {
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
+            // Read-only display of the rating selected in step 0
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 5,
-                (index) =>
-                    const Icon(Icons.star, size: 40, color: Colors.orange),
+                (index) => Icon(
+                  index < _itemRating ? Icons.star : Icons.star_border,
+                  size: 40,
+                  color: index < _itemRating ? Colors.orange : Colors.grey[300],
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            const Text("Good", style: TextStyle(fontWeight: FontWeight.bold)),
+            // Dynamic text based on rating
+            Text(
+              _itemRating >= 4 ? "Good" : (_itemRating > 2 ? "Average" : "Poor"),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 24),
             const TextField(
               maxLines: 4,
@@ -1945,7 +2092,7 @@ class _RateRentalSheetState extends State<RateRentalSheet> {
                 hintText: "Type something",
                 border: OutlineInputBorder(),
               ),
-            ),
+            )
           ],
         );
       case 2:
@@ -1967,18 +2114,14 @@ class _RateRentalSheetState extends State<RateRentalSheet> {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                5,
-                (index) =>
-                    const Icon(Icons.star, size: 40, color: Colors.orange),
-              ),
-            ),
+            // Functional Star Row for Owner
+            _buildStarRow(_ownerRating, (rating) {
+              setState(() => _ownerRating = rating);
+            }),
             const SizedBox(height: 8),
-            const Text(
-              "Excellent",
-              style: TextStyle(fontWeight: FontWeight.bold),
+             Text(
+              _ownerRating >= 4 ? "Excellent" : (_ownerRating > 2 ? "Good" : "Needs Improvement"),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
         );
@@ -1987,8 +2130,7 @@ class _RateRentalSheetState extends State<RateRentalSheet> {
     }
   }
 }
-
-
+// --- 9. Filter & Brand & Checkout Sheets ---
 
 class FiltersBottomSheet extends StatefulWidget {
   const FiltersBottomSheet({super.key});
@@ -2229,7 +2371,7 @@ class _FiltersBottomSheetState extends State<FiltersBottomSheet> {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeThumbColor: Colors.black,
+          activeColor: Colors.black,
           activeTrackColor: AppColors.primaryGreen,
         ),
       ],
@@ -2387,7 +2529,7 @@ class _BrandSelectionSheetState extends State<BrandSelectionSheet> {
   }
 }
 
-
+// --- 10. Product Details & Sub-screens ---
 
 class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({super.key});
@@ -2876,7 +3018,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   _buildAccordion(
                     0,
                     "Lorem ipsum dolor",
-                    "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.",
+                    "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
                   ),
                   _buildAccordion(1, "Lorem ipsum dolor", "Short answer here."),
                   _buildAccordion(
@@ -3033,7 +3175,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 }
 
-
+// --- 11. Checkout Logic ---
 
 class SelectRentalPeriodSheet extends StatefulWidget {
   const SelectRentalPeriodSheet({super.key});
@@ -3142,9 +3284,9 @@ class _SelectRentalPeriodSheetState extends State<SelectRentalPeriodSheet> {
                     day < _endDay!;
 
                 Color? bgColor;
-                if (isStart || isEnd) {
+                if (isStart || isEnd)
                   bgColor = AppColors.primaryGreen;
-                } else if (isInRange)
+                else if (isInRange)
                   bgColor = AppColors.primaryGreen.withOpacity(0.3);
                 else
                   bgColor = Colors.transparent;
@@ -3635,9 +3777,9 @@ class PaymentMethodSheet extends StatelessWidget {
   }
 }
 
-
-
-
+// ==========================================
+// SUB-SCREEN: MESSAGE OWNER
+// ==========================================
 
 class MessageOwnerScreen extends StatefulWidget {
   const MessageOwnerScreen({super.key});
@@ -3813,9 +3955,9 @@ class _MessageOwnerScreenState extends State<MessageOwnerScreen> {
   }
 }
 
-
-
-
+// ==========================================
+// SUB-SCREEN: OWNER PROFILE
+// ==========================================
 
 class OwnerProfileScreen extends StatelessWidget {
   const OwnerProfileScreen({super.key});
@@ -4084,9 +4226,9 @@ class OwnerProfileScreen extends StatelessWidget {
   }
 }
 
-
-
-
+// ==========================================
+// MODAL: REPORT LISTING
+// ==========================================
 
 class ReportListingSheet extends StatefulWidget {
   const ReportListingSheet({super.key});
@@ -4172,9 +4314,9 @@ class _ReportListingSheetState extends State<ReportListingSheet> {
   }
 }
 
-
-
-
+// ==========================================
+// SCREEN: ALL REVIEWS
+// ==========================================
 class AllReviewsScreen extends StatelessWidget {
   const AllReviewsScreen({super.key});
   @override
@@ -4201,9 +4343,9 @@ class AllReviewsScreen extends StatelessWidget {
   }
 }
 
-
-
-
+// ==========================================
+// SCREEN: MAP VIEW
+// ==========================================
 class LocationScreen extends StatelessWidget {
   const LocationScreen({super.key});
   @override
@@ -4234,9 +4376,9 @@ class LocationScreen extends StatelessWidget {
   }
 }
 
-
-
-
+// ==========================================
+// NEW SCREEN: ACCOUNT VERIFICATION
+// ==========================================
 
 class AccountVerificationScreen extends StatelessWidget {
   const AccountVerificationScreen({super.key});
@@ -4385,9 +4527,9 @@ class _VerificationStepRow extends StatelessWidget {
   }
 }
 
-
-
-
+// ==========================================
+// 12. NEW: MORE SCREEN & SUB-SCREENS
+// ==========================================
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -4404,7 +4546,17 @@ class MoreScreen extends StatelessWidget {
         context,
         MaterialPageRoute(builder: (context) => const RentalsScreen()),
       );
-    }
+    } else if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const FavoritesScreen()),
+      );
+    } else if (index == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const InboxScreen()),
+      );
+    }   
   }
 
   @override
@@ -4412,7 +4564,7 @@ class MoreScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 4, 
+        currentIndex: 4,
         onTap: (index) => _onBottomNavTapped(context, index),
         type: BottomNavigationBarType.fixed,
         selectedItemColor: Colors.black,
@@ -4437,7 +4589,6 @@ class MoreScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const CircleAvatar(
@@ -4455,11 +4606,10 @@ class MoreScreen extends StatelessWidget {
                 style: TextStyle(color: AppColors.textGrey),
               ),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () {}, 
+              onTap: () {},
             ),
             const SizedBox(height: 24),
 
-            
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -4492,13 +4642,12 @@ class MoreScreen extends StatelessWidget {
                     Icons.inventory_2,
                     size: 40,
                     color: Colors.orangeAccent,
-                  ), 
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 32),
 
-            
             const Text(
               "Account",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -4521,7 +4670,7 @@ class MoreScreen extends StatelessWidget {
                   builder: (_) => const AccountVerificationScreen(),
                 ),
               ),
-            ), 
+            ),
             _SettingsItem(
               icon: Icons.credit_card,
               title: "Payment method",
@@ -4548,7 +4697,6 @@ class MoreScreen extends StatelessWidget {
             ),
             const Divider(height: 32),
 
-            
             const Text(
               "Renting",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -4663,8 +4811,6 @@ class _SettingsItem extends StatelessWidget {
     );
   }
 }
-
-
 
 class PersonalInfoScreen extends StatelessWidget {
   const PersonalInfoScreen({super.key});
@@ -4872,13 +5018,13 @@ class NotificationsScreen extends StatelessWidget {
             title: const Text("Rental alerts"),
             value: true,
             onChanged: (val) {},
-            activeThumbColor: AppColors.primaryGreen,
+            activeColor: AppColors.primaryGreen,
           ),
           SwitchListTile(
             title: const Text("Newsletters"),
             value: true,
             onChanged: (val) {},
-            activeThumbColor: AppColors.primaryGreen,
+            activeColor: AppColors.primaryGreen,
           ),
         ],
       ),
@@ -4966,9 +5112,11 @@ class PayoutMethodScreen extends StatelessWidget {
 
 class FAQScreen extends StatelessWidget {
   const FAQScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
           "FAQ",
@@ -4980,28 +5128,200 @@ class FAQScreen extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(24),
-        children: [
-          _buildAccordion("Lorem ipsum dolor", "Full answer here."),
-          _buildAccordion("Lorem ipsum dolor", "Another answer."),
+        children: const [
+          _FAQItem(
+            question: "Lorem ipsum dolor",
+            answer:
+                "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+            isInitiallyExpanded: true, // First one open like the design
+          ),
+          SizedBox(height: 16),
+          _FAQItem(
+            question: "Lorem ipsum dolor",
+            answer: "Short answer here for demonstration.",
+          ),
+          SizedBox(height: 16),
+          _FAQItem(
+            question: "Lorem ipsum dolor",
+            answer: "Another detailed answer about the rental policy goes here.",
+          ),
+          SizedBox(height: 16),
+          _FAQItem(
+            question: "Lorem ipsum dolor",
+            answer: "Payment methods are secure and easy to use.",
+          ),
+          SizedBox(height: 16),
+          _FAQItem(
+            question: "Lorem ipsum dolor",
+            answer: "You can contact support 24/7.",
+          ),
+          SizedBox(height: 16),
+          _FAQItem(
+            question: "Lorem ipsum dolor",
+            answer: "Cancellation policy details.",
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildAccordion(String title, String content) {
-    
-    return ExpansionTile(
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-      children: [
-        Padding(padding: const EdgeInsets.all(16), child: Text(content)),
-      ],
+class _FAQItem extends StatefulWidget {
+  final String question;
+  final String answer;
+  final bool isInitiallyExpanded;
+
+  const _FAQItem({
+    required this.question,
+    required this.answer,
+    this.isInitiallyExpanded = false,
+  });
+
+  @override
+  State<_FAQItem> createState() => _FAQItemState();
+}
+
+class _FAQItemState extends State<_FAQItem> {
+  late bool _isExpanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _isExpanded = widget.isInitiallyExpanded;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _isExpanded = !_isExpanded;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: _isExpanded ? AppColors.lightOrangeBg : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.question,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ),
+                Icon(
+                  _isExpanded
+                      ? Icons.remove_circle_outline
+                      : Icons.add_circle_outline,
+                  color: AppColors.orangeAccent,
+                  size: 24,
+                ),
+              ],
+            ),
+            if (_isExpanded) ...[
+              const SizedBox(height: 12),
+              Text(
+                widget.answer,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textBlack,
+                  height: 1.5,
+                ),
+              ),
+            ]
+          ],
+        ),
+      ),
     );
   }
 }
 
+// ==========================================
+// FAVORITES SCREEN (Placeholder)
+// ==========================================
 
+class FavoritesScreen extends StatelessWidget {
+  const FavoritesScreen({super.key});
 
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text(
+          "Favorites",
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        automaticallyImplyLeading: false, // Prevents back button on main tab
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 2, // Index for Favorites
+        onTap: (index) =>
+            handleBottomNavTap(context, index, 2), // Uses global nav handler
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.black,
+        unselectedItemColor: Colors.grey,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Explore"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.location_on_outlined),
+            label: "Rentals",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.favorite_border),
+            label: "Favorites",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.chat_bubble_outline),
+            label: "Inbox",
+          ),
+          BottomNavigationBarItem(icon: Icon(Icons.grid_view), label: "More"),
+        ],
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Icon(Icons.favorite_border, size: 64, color: Colors.grey),
+            SizedBox(height: 16),
+            Text(
+              "No favorites yet",
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              "Items you save will appear here",
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
+// ==========================================
+// 13. NEW: INBOX & CHAT SCREEN
+// ==========================================
 
 class InboxScreen extends StatelessWidget {
   const InboxScreen({super.key});
@@ -5012,52 +5332,87 @@ class InboxScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
-          "Inbox", 
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 28)
+          "Inbox",
+          style: TextStyle(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+            fontSize: 28,
+          ),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        automaticallyImplyLeading: false, 
+        automaticallyImplyLeading: false,
       ),
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 3, 
-        onTap: (index) => handleBottomNavTap(context, index, 3), 
+        currentIndex: 3, // Inbox tab index
+        onTap: (index) => handleBottomNavTap(context, index, 3),
         type: BottomNavigationBarType.fixed,
         selectedItemColor: Colors.black,
         unselectedItemColor: Colors.grey,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.search), label: "Explore"),
-          BottomNavigationBarItem(icon: Icon(Icons.location_on_outlined), label: "Rentals"),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite_border), label: "Favorites"),
-          BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), label: "Inbox"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.location_on_outlined),
+            label: "Rentals",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.favorite_border),
+            label: "Favorites",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.chat_bubble_outline),
+            label: "Inbox",
+          ),
           BottomNavigationBarItem(icon: Icon(Icons.grid_view), label: "More"),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         children: [
           _InboxItem(
             name: "John Doe",
-            message: "Excepteur sint occaecat cupidatat non pro...",
+            message: "Excepteur sint occaecat cupidatat non proident...",
             time: "2 hours ago",
-            avatarUrl: "https://via.placeholder.com/150",
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen())),
+            dateRange: "Wed, 15 March - Tue, 21 March",
+            avatarUrl:
+                "https://i.pravatar.cc/150?img=11", // Specific face image
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ChatScreen()),
+            ),
           ),
-          const Divider(height: 32),
           _InboxItem(
             name: "Jess",
-            message: "Awesome! Thanks.",
+            message: "Awesome! Thanks for the quick response.",
             time: "1 day ago",
-            avatarUrl: "https://via.placeholder.com/150",
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen())),
+            dateRange: "Wed, 15 March - Tue, 21 March",
+            avatarUrl: "https://i.pravatar.cc/150?img=5", // Specific face image
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ChatScreen()),
+            ),
           ),
-           const Divider(height: 32),
           _InboxItem(
             name: "Alex",
-            message: "Is the bike still available for Tuesday?",
+            message: "Is the bike still available for Tuesday pickup?",
             time: "3 days ago",
-            avatarUrl: "https://via.placeholder.com/150",
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen())),
+            dateRange: "Fri, 18 March - Sun, 20 March",
+            avatarUrl: "https://i.pravatar.cc/150?img=3", // Specific face image
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ChatScreen()),
+            ),
+          ),
+          _InboxItem(
+            name: "Sarah",
+            message: "Can I extend the rental by one day?",
+            time: "4 days ago",
+            dateRange: "Mon, 10 March - Wed, 12 March",
+            avatarUrl: "https://i.pravatar.cc/150?img=9",
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ChatScreen()),
+            ),
           ),
         ],
       ),
@@ -5069,6 +5424,7 @@ class _InboxItem extends StatelessWidget {
   final String name;
   final String message;
   final String time;
+  final String dateRange;
   final String avatarUrl;
   final VoidCallback onTap;
 
@@ -5076,48 +5432,84 @@ class _InboxItem extends StatelessWidget {
     required this.name,
     required this.message,
     required this.time,
+    required this.dateRange,
     required this.avatarUrl,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 28, 
-            backgroundImage: NetworkImage(avatarUrl)
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                    Text(time, style: const TextStyle(color: AppColors.textGrey, fontSize: 12)),
-                  ],
+                CircleAvatar(
+                  radius: 28,
+                  backgroundImage: NetworkImage(avatarUrl),
+                  backgroundColor: Colors.grey[200],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  message, 
-                  maxLines: 2, 
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.black87, height: 1.4),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Row 1: Name and Time
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            time,
+                            style: const TextStyle(
+                              color: AppColors.textGrey,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      // Row 2: Message Preview
+                      Text(
+                        message,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.black87,
+                          height: 1.3,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      // Row 3: Rental Context (Dates)
+                      Text(
+                        dateRange,
+                        style: const TextStyle(
+                          color: AppColors.textGrey,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                
-                const Text("Wed, 15 March - Tue, 21 March", style: TextStyle(color: AppColors.textGrey, fontSize: 12)),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+        // Thin separator line
+        const Divider(height: 1, color: Color(0xFFEEEEEE)),
+      ],
     );
   }
 }
@@ -5136,17 +5528,23 @@ class ChatScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text("John Doe", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+        title: const Text(
+          "John Doe",
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
         centerTitle: true,
         actions: [
-          IconButton(icon: const Icon(Icons.flag_outlined, color: Colors.black), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.flag_outlined, color: Colors.black),
+            onPressed: () {},
+          ),
         ],
       ),
       body: Column(
         children: [
-          
+          // Rental Context Header
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            margin: const EdgeInsets.all(24),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.borderGrey),
@@ -5155,10 +5553,14 @@ class ChatScreen extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 60, height: 60,
+                  width: 60,
+                  height: 60,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8), 
-                    image: const DecorationImage(image: NetworkImage("https://via.placeholder.com/150"), fit: BoxFit.cover)
+                    borderRadius: BorderRadius.circular(8),
+                    image: const DecorationImage(
+                      image: NetworkImage("https://via.placeholder.com/150"),
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -5166,31 +5568,52 @@ class ChatScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text("Mountain Bike", style: TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 4),
-                      Row(children: const [
-                        Icon(Icons.star, size: 14, color: Colors.black), 
-                        Text(" 4.9 (482 reviews)", style: TextStyle(fontSize: 12, color: AppColors.textGrey))
-                      ]),
+                      const Text(
+                        "Mountain Bike",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Row(
+                        children: const [
+                          Icon(Icons.star, size: 14),
+                          Text(
+                            " 4.9 (482 reviews)",
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
                 OutlinedButton(
                   onPressed: () {
-                     
-                     Navigator.push(context, MaterialPageRoute(builder: (_) => const RentalBookingDetailsScreen(isActive: true)));
+                    // Go to booking details. Assuming active for demo.
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const RentalBookingDetailsScreen(isActive: true),
+                      ),
+                    );
                   },
                   style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    side: const BorderSide(color: AppColors.borderGrey),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                   ),
-                  child: const Text("See booking", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)),
-                )
+                  child: const Text(
+                    "See booking",
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          
-          
+
+          // Chat Area
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -5202,14 +5625,14 @@ class ChatScreen extends StatelessWidget {
                 ),
                 Center(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16), 
-                    child: Text("Thursday 10:16am", style: TextStyle(color: Colors.grey, fontSize: 12))
-                  )
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      "Thursday 10:16am",
+                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                  ),
                 ),
-                _ChatBubble(
-                  message: "Awesome! Thanks.",
-                  isMe: true, 
-                ),
+                _ChatBubble(message: "Awesome! Thanks.", isMe: true),
                 _ChatBubble(
                   message: "Excepteur sint occaecat cupidatat non proident.",
                   isMe: false,
@@ -5217,9 +5640,12 @@ class ChatScreen extends StatelessWidget {
                 ),
                 Center(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16), 
-                    child: Text("Friday 2:20pm", style: TextStyle(color: Colors.grey, fontSize: 12))
-                  )
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      "Friday 2:20pm",
+                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                  ),
                 ),
                 _ChatBubble(
                   message: "Excepteur sint occaecat cupidatat non proident.",
@@ -5233,41 +5659,38 @@ class ChatScreen extends StatelessWidget {
               ],
             ),
           ),
-          
-          
+
+          // Input Area
           Container(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 32), 
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: Colors.grey[200]!)),
-              color: Colors.white
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: "Message",
-                      hintStyle: const TextStyle(color: Colors.grey),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30), 
-                        borderSide: const BorderSide(color: AppColors.borderGrey)
+            child: SafeArea(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: "Message",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: const BorderSide(
+                            color: AppColors.borderGrey,
+                          ),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                        ),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30), 
-                        borderSide: const BorderSide(color: AppColors.borderGrey)
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                IconButton(
-                  onPressed: (){}, 
-                  icon: const Icon(Icons.send_outlined, color: Colors.black)
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  const Icon(Icons.send_outlined),
+                ],
+              ),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -5279,36 +5702,46 @@ class _ChatBubble extends StatelessWidget {
   final bool isMe;
   final String? avatarUrl;
 
-  const _ChatBubble({required this.message, required this.isMe, this.avatarUrl});
+  const _ChatBubble({
+    required this.message,
+    required this.isMe,
+    this.avatarUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
-        mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isMe
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!isMe && avatarUrl != null) ...[
-             CircleAvatar(radius: 16, backgroundImage: NetworkImage(avatarUrl!)),
-             const SizedBox(width: 8),
+            CircleAvatar(radius: 16, backgroundImage: NetworkImage(avatarUrl!)),
+            const SizedBox(width: 8),
           ],
           Flexible(
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: isMe ? AppColors.darkButton : Colors.white, 
+                color: isMe ? AppColors.darkButton : Colors.white,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(16),
                   topRight: const Radius.circular(16),
-                  bottomLeft: isMe ? const Radius.circular(16) : const Radius.circular(4),
-                  bottomRight: isMe ? const Radius.circular(4) : const Radius.circular(16),
+                  bottomLeft: isMe
+                      ? const Radius.circular(16)
+                      : const Radius.circular(4),
+                  bottomRight: isMe
+                      ? const Radius.circular(4)
+                      : const Radius.circular(16),
                 ),
-                border: isMe ? null : Border.all(color: AppColors.borderGrey), 
+                border: isMe ? null : Border.all(color: AppColors.borderGrey),
               ),
               child: Text(
                 message,
-                style: TextStyle(color: isMe ? Colors.white : Colors.black, height: 1.4),
+                style: TextStyle(color: isMe ? Colors.white : Colors.black),
               ),
             ),
           ),
